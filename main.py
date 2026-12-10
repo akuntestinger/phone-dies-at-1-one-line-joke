@@ -17,7 +17,8 @@ def check_entry(text):
     """Self-validate the entry before writing.
 
     Gate: UTF-8 text, 1-140 characters, not whitespace-only,
-    exactly one line.
+    exactly one line, and no control characters (other than the
+    tab/newline handling above, newlines are already rejected).
     """
     if not isinstance(text, str):
         raise ValueError("entry must be a string")
@@ -28,6 +29,8 @@ def check_entry(text):
         raise ValueError("entry must not be whitespace-only")
     if "\n" in text or "\r" in text:
         raise ValueError("entry must be exactly one line")
+    if any((ord(c) < 32 and c not in "\t\n\r") or ord(c) == 127 for c in text):
+        raise ValueError("entry must not contain control characters")
     return True
 
 
